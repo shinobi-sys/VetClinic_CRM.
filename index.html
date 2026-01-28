@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВетКлиника</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <h1 class="text-center mb-5">🏥 CRM ВетКлиники</h1>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card p-4 shadow-sm border-0">
+                    <h4 class="mb-3">Новый пациент</h4>
+                    <form action="/add" method="post">
+                        <input type="text" name="owner_name" class="form-control mb-2" placeholder="Имя владельца" required>
+                        <input type="text" name="pet_name" class="form-control mb-2" placeholder="Кличка питомца" required>
+                        <input type="text" name="phone" class="form-control mb-2" placeholder="Телефон" required>
+                        <input type="text" name="reason" class="form-control mb-2" placeholder="Причина обращения" required>
+                        <label class="text-muted small">Время приема:</label>
+                        <input type="datetime-local" name="date_time" class="form-control mb-3" required>
+                        <button type="submit" class="btn btn-primary w-100">Записать</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-4 shadow-sm border-0">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Журнал записей</h4>
+                    </div>
+
+                    <form action="/" method="get" class="d-flex gap-2 mb-3">
+                        <input type="text" name="q" class="form-control" placeholder="Поиск (имя, питомец)..." value="{{ q if q else '' }}">
+                        <button type="submit" class="btn btn-outline-primary">Найти</button>
+                        {% if q %}
+                            <a href="/" class="btn btn-outline-secondary">Сброс</a>
+                        {% endif %}
+                    </form>
+
+                    {% if not appointments %}
+                        <div class="alert alert-info">Записей не найдено.</div>
+                    {% else %}
+                        <div class="list-group">
+                        {% for app in appointments %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">{{ app.pet_name }} <span class="text-muted small">({{ app.owner_name }})</span></h5>
+                                    <p class="mb-0 small">📅 {{ app.date_time.strftime('%d.%m.%Y %H:%M') }} | 📞 {{ app.phone }}</p>
+                                    <small class="text-primary">{{ app.reason }}</small>
+                                    <br>
+                                    <span class="badge bg-secondary">{{ app.status }}</span>
+                                </div>
+                                <div>
+                                    <a href="/complete/{{ app.id }}" class="btn btn-sm btn-outline-success">✅</a>
+                                    <a href="/delete/{{ app.id }}" class="btn btn-sm btn-outline-danger">❌</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
